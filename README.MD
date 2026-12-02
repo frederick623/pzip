@@ -13,13 +13,13 @@ ASCII block that decompresses back to the original, byte-for-byte.
 | Layer       | Tool          | Detail                                      |
 |-------------|---------------|---------------------------------------------|
 | Compression | LZMA, Bzip2, or DEFLATE | Selects the smallest level-9 stdlib result |
-| Encoding    | Base85        | 25% more efficient than Base64              |
+| Encoding    | Base64        | Standard printable ASCII representation     |
 | Framing     | PEM-style     | Clear begin/end markers, easy to parse      |
 | Integrity   | CRC-32        | Per-file checksum catches paste corruption  |
 A PZIP block looks like this:
 --- BEGIN PZIP ARCHIVE ---
-Wj%{Ld0%Xd0ssI0{{R30RRC20|NsC0|NsC0|NsC0|NsC0|NsC0|NsC0|NsC0|NsC0|NsC
-Wj%{Ld0%Xd0ssI0{{R30RRC20|NsC0|NsC0|NsC0|NsC0|NsC0|NsC0|NsC0|NsC0|NsC
+H4sIAAAAAAAA/6tWKkktyklWslIqySxSqkwtLlFISixOLUrMK1fK...
+H4sIAAAAAAAA/6tWKkktyklWslIqySxSqkwtLlFISixOLUrMK1fK...
 ...
 --- END PZIP ARCHIVE ---
 
@@ -74,7 +74,7 @@ Machine A — packing:
 
 $ python pzip.py pack notes.txt
 --- BEGIN PZIP ARCHIVE ---
-Wj%{Ld0%Xd0ssI0{{R30RRC20|NsC0|NsC...
+H4sIAAAAAAAA/6tWKkktyklWslIqySxSqkwtLlFISixOLUrMK1fK...
 --- END PZIP ARCHIVE ---
 
 [PZIP] 1 file(s) packed
@@ -86,7 +86,7 @@ Machine B — unpacking:
 $ python pzip.py unpack -o ./out
 [PZIP] Paste your PZIP block below, then press Ctrl+D:
 --- BEGIN PZIP ARCHIVE ---
-Wj%{Ld0%Xd0ssI0{{R30RRC20|NsC0|NsC...
+H4sIAAAAAAAA/6tWKkktyklWslIqySxSqkwtLlFISixOLUrMK1fK...
 --- END PZIP ARCHIVE ---
 ^D
   extracted: out/notes.txt  (2.1 KB)
@@ -94,6 +94,7 @@ Wj%{Ld0%Xd0ssI0{{R30RRC20|NsC0|NsC...
 [PZIP] 1 file(s) extracted to /home/user/out
 
 # Pack a whole folder
+# (skips files/folders starting with '.' and anything listed in .gitignore files)
 python pzip.py pack my_project/
 
 # Mix files and folders
@@ -116,7 +117,7 @@ binary formats that are already compressed.
 
 Binary Payload Format
 For those who want to implement their own encoder/decoder, the binary structure
-before Base85 encoding is:
+before Base64 encoding is:
 
 Offset  Size  Field
 ------  ----  -----
@@ -137,7 +138,7 @@ Offset  Size  Field
 
 PZIP chooses the smallest compressed archive from LZMA (preset 9 extreme),
 Bzip2 (level 9), and DEFLATE (level 9). Compressing the complete archive also
-captures repetition across files. The resulting payload is Base85-encoded, so
+captures repetition across files. The resulting payload is Base64-encoded, so
 every payload character remains printable ASCII. Version 1 archives remain
 readable.
 Python API
@@ -176,3 +177,4 @@ Filename sanitization — PZIP preserves filenames as-is; be cautious with path 
 Contributing
 Bug reports and pull requests are welcome. Please open an issue first to discuss
 significant changes. Keep PRs focused — one fix or feature per PR.
+
